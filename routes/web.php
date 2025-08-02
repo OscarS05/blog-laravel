@@ -12,22 +12,19 @@ use Illuminate\Support\Facades\Route;
 Route::get('/', [PageController::class, 'index'])->name('home');
 
 // Questions
-Route::get('questions',                 [QuestionController::class, 'index'])->name('questions.index');
-Route::get('questions/create',          [QuestionController::class, 'create'])->name('questions.create')->middleware('auth');
-Route::get('questions/{question}',      [QuestionController::class, 'show'])->name('questions.show');
-Route::get('questions/{question}/edit', [QuestionController::class, 'edit'])->name('questions.edit')->middleware('auth');
+Route::get('foro',                 [QuestionController::class, 'index'])->name('questions.index');
+Route::get('foro/crear',          [QuestionController::class, 'create'])->name('questions.create')->middleware('auth');
+Route::get('foro/{question:slug}',      [QuestionController::class, 'show'])->name('questions.show');
+Route::get('foro/{question:slug}/editar', [QuestionController::class, 'edit'])->name('questions.edit')->middleware('auth');
 
-Route::post('questions',                [QuestionController::class, 'store'])->name('questions.store')->middleware('auth');
-Route::put('questions/{question}',      [QuestionController::class, 'update'])
-    ->name('questions.update')
-    ->middleware('auth', 'can:update,question');
-Route::delete('questions/{question}',   [QuestionController::class, 'destroy'])
-    ->name('questions.destroy')
-    ->middleware('auth', 'can:delete,question');
+Route::post('foro',                     [QuestionController::class, 'store'])->name('questions.store')->middleware('auth');
+Route::put('foro/{question:slug}',           [QuestionController::class, 'update'])->name('questions.update')->middleware('auth', 'can:update,question');
+Route::delete('questions/{question}',   [QuestionController::class, 'destroy'])->name('questions.destroy')->middleware('auth', 'can:delete,question');
 
 // Answers
 Route::post('answers/{question}', [AnswerController::class, 'store'])->name('answers.store')->middleware('auth');
 
+// Framework
 Route::view('dashboard', 'dashboard')
     ->middleware(['auth', 'verified'])
     ->name('dashboard');
