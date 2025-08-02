@@ -110,7 +110,7 @@ touch database/database.sqlite
 
 ### 6. Ejecutar migraciones
 ```bash
-php artisan migrate
+php artisan migrate --seed
 ```
 
 ### 7. Compilar assets (opcional para desarrollo)
