@@ -18,8 +18,12 @@ Route::get('questions/{question}',      [QuestionController::class, 'show'])->na
 Route::get('questions/{question}/edit', [QuestionController::class, 'edit'])->name('questions.edit')->middleware('auth');
 
 Route::post('questions',                [QuestionController::class, 'store'])->name('questions.store')->middleware('auth');
-Route::put('questions/{question}',      [QuestionController::class, 'update'])->name('questions.update')->middleware('auth');
-Route::delete('questions/{question}',   [QuestionController::class, 'destroy'])->name('questions.destroy')->middleware('auth');
+Route::put('questions/{question}',      [QuestionController::class, 'update'])
+    ->name('questions.update')
+    ->middleware('auth', 'can:update,question');
+Route::delete('questions/{question}',   [QuestionController::class, 'destroy'])
+    ->name('questions.destroy')
+    ->middleware('auth', 'can:delete,question');
 
 // Answers
 Route::post('answers/{question}', [AnswerController::class, 'store'])->name('answers.store')->middleware('auth');
