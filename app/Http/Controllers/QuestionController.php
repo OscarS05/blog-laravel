@@ -2,8 +2,11 @@
 
 namespace App\Http\Controllers;
 
+use App\Http\Requests\StoreQuestionRequest;
+use App\Http\Requests\UpdateQuestionRequest;
 use App\Models\Category;
 use App\Models\Question;
+use App\Support\QuestionShowLoader;
 use Illuminate\Http\Request;
 
 class QuestionController extends Controller
@@ -20,6 +23,16 @@ class QuestionController extends Controller
         ]);
     }
 
+
+    public function show(Question $question, QuestionShowLoader $loader)
+    {
+        $loader->load($question);
+
+        return view('questions.show', [
+            'question' => $question,
+        ]);
+    }
+
     public function create()
     {
         $categories = Category::all();
@@ -29,14 +42,8 @@ class QuestionController extends Controller
         ]);
     }
 
-    public function store(Request $request)
+    public function store(StoreQuestionRequest $request)
     {
-        $request->validate([
-            'category_id'   => 'required|exists:categories,id',
-            'title'         => 'required|string|max:255',
-            'description'   => 'required|string',
-        ]);
-
         $question = Question::create([
             'user_id'       => auth()->id(),
             'category_id'   => $request->category_id,
@@ -58,14 +65,8 @@ class QuestionController extends Controller
     }
 
 
-    public function update(Request $request, Question $question)
+    public function update(UpdateQuestionRequest $request, Question $question)
     {
-        $request->validate([
-            'category_id'   => 'required|exists:categories,id',
-            'title'         => 'required|string|max:255',
-            'description'   => 'required|string',
-        ]);
-
         $question->update([
             'category_id'   => $request->category_id,
             'title'         => $request->title,
@@ -73,35 +74,6 @@ class QuestionController extends Controller
         ]);
 
         return redirect()->route('questions.show', $question);
-    }
-
-    public function show(Question $question)
-    {
-        $userId = auth()->id();
-        $question->load([
-            'user',
-            'category',
-
-            'answers' => fn($query) => $query->with([
-                'user',
-                'hearts' => fn($query) => $query->where('user_id', $userId),
-                'comments' => fn($query) => $query->with([
-                    'user',
-                    'hearts' => fn($query) => $query->where('user_id', $userId),
-                ])
-                ]),
-
-            'comments' => fn($query) => $query->with([
-                'user',
-                'hearts' => fn($query) => $query->where('user_id', $userId)
-            ]),
-
-            'hearts' => fn($query) => $query->where('user_id', $userId),
-        ]);
-
-        return view('questions.show', [
-            'question' => $question,
-        ]);
     }
 
     public function destroy(Question $question)
